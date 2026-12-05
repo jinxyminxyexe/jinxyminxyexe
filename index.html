@@ -678,7 +678,7 @@ function msgBox(html){
   const el = document.createElement("div");
   el.className = "mb";
   el.innerHTML = `<div class="pbar"><span>&#128161; Hint</span></div><div class="pbody"><div>${html}</div><button class="pbtn">OK</button></div>`;
-  el.querySelector(".pbtn").onclick = () => { el.classList.add("out"); setTimeout(() => el.remove(), 220); };
+  el.querySelector(".pbtn").onclick = () => closeHint(el);
   MSGS.appendChild(el);
 }
 const seen = {};
@@ -686,7 +686,7 @@ const HINTS = {
   sel:"Use the <b>&larr; &rarr; arrow keys</b> to rotate all the models, or <b>click and drag</b> one to rotate just that one. Click <b>any model</b> to zoom in.",
   zoom:"<b>Drag</b> sideways to rotate and up or down to move (arrow keys work too). <b>Scroll</b> to zoom in and out. Click a <b>&hearts;</b> for a close-up video of that part, plus its swatches, hex codes and material info. Click the <b>side arrows</b> to switch models.",
   one:"<b>Click and drag</b> to rotate her. Click the model to zoom in.",
-  side:"<b>Drag</b> to rotate and move her (arrow keys work too). <b>Scroll</b> to zoom in and out. Click the <b>side arrows</b> to switch models.",
+  side:"<b>Drag</b> to rotate and move her (arrow keys work too). <b>Scroll</b> to zoom in and out.",
   _:""
 };
 function tipFor(c){
@@ -697,7 +697,11 @@ function tipFor(c){
 }
 function showHelp(){ msgBox(stage.classList.contains("open") && curC ? tipFor(curC) : HINTS[zoomed() ? (focus === main ? "zoom" : "side") : models.length > 1 ? "sel" : "one"]); }
 function autoHint(k){ if(seen[k]) return; seen[k] = 1; msgBox(HINTS[k]); }
-$("q").onclick = showHelp;
+const openHint = () => MSGS.querySelector(".mb:not(.out)");
+function closeHint(el){ el.classList.add("out"); setTimeout(() => el.remove(), 220); }
+// an open hint (yours or automatic) follows whatever view you're on
+function syncHint(){ setTimeout(() => { if(openHint()) showHelp(); }, 0); }
+$("q").onclick = () => { const el = openHint(); el ? closeHint(el) : showHelp(); };
 const closeups = PAGE.closeups;
 
 // SWATCHES: name, material, colours
@@ -960,12 +964,12 @@ function zoomIn(m = main){
   setTimeout(() => { if(zoomed() && focus === m) m.classList.add("pan"); }, 800);
   clearTimeout(hintT); hintT = setTimeout(() => { if(zoomed() && focus === m && !stage.classList.contains("open")) msgBox(HINTS[m === main ? "zoom" : "side"]); }, 600);
 }
-function closeWin(){ want = null; record(); winEl.style.translate = ""; clearTimeout(swapT); curC = null; stage.classList.remove("open","max"); winEl.classList.remove("swap"); egg.classList.remove("on"); stopClip(); }
+function closeWin(){ if(curC) syncHint(); want = null; record(); winEl.style.translate = ""; clearTimeout(swapT); curC = null; stage.classList.remove("open","max"); winEl.classList.remove("swap"); egg.classList.remove("on"); stopClip(); }
 function zoomOut(){
   if(!zoomed()) return;
   closeWin(); zm = null; record();
   focus.classList.remove("focus","pan","wz"); stage.classList.remove("zoomed");
-  focus.style.top = ""; focus.style.removeProperty("--z"); msgClear();
+  focus.style.top = ""; focus.style.removeProperty("--z"); syncHint();
 }
 let curC = null, swapT = 0;
 function openCloseup(c){
@@ -974,7 +978,7 @@ function openCloseup(c){
   if(isOpen && curC === c && !winEl.classList.contains("swap")) return;
   const load = () => {
     curC = c; $("title").textContent = c.title; playClip(c.file); showSwatches(c.key); setupCtl(c);
-    winEl.classList.remove("mini","swap"); egg.classList.remove("on"); setMax(false); stage.classList.add("open");
+    winEl.classList.remove("mini","swap"); egg.classList.remove("on"); setMax(false); stage.classList.add("open"); syncHint();
     const tk = c.file2 ? "pair" : ["lr","ud","spin"].includes(c.mode) ? "sw" : "tip"; if(!seen[tk]){ seen[tk] = 1; setTimeout(() => msgBox(tipFor(c)), 500); }
   };
   clearTimeout(swapT);
