@@ -492,7 +492,13 @@ const sfx = (() => {
       play("click");
     }, true);
     document.addEventListener("click", e => { if(e.target.closest(".wb")) play("click"); }, true);
-    document.querySelectorAll(".model").forEach(m => m.addEventListener("pointerenter", () => { if(!document.getElementById("stage").classList.contains("zoomed")) play(m.id); }));
+    // model hover: only when it isn't highlighted yet, and never while holding the mouse button.
+    // (capture phase, so this runs before the highlight is switched on)
+    document.addEventListener("pointerenter", e => {
+      const m = e.target;
+      if(!m.classList?.contains("model") || e.buttons || m.classList.contains("active")) return;
+      if(!document.getElementById("stage").classList.contains("zoomed")) play(m.id);
+    }, true);
     // hover sounds: first match wins, and only when the pointer newly enters it
     const HOVER = [[".spot","o_heart"],[".sw,.sample","o_swatch"],["a.app,.app","o_social"],[".drop a,.menu>button","o_menu"],
       ["button,a,input,#taskFind,.find,#vol,#clock,#batt,#wifi","o_btn"],[".pw,.mb,.rw,#win,.mat","o_win"]];
