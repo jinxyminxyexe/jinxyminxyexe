@@ -467,12 +467,27 @@ const sfx = (() => {
     toggle:[[500,1000,.07,0,"square"]],
     tick:[[950,900,.02,0,"triangle"]],
     spin:[[420,460,.025,0,"sine"]],
+    // startup: three pops as the models arrive, then a chime
+    boot:[[300,620,.12,0,"sine"],[360,740,.12,.1,"sine"],[430,880,.12,.2,"sine"],[523,523,.18,.42,"triangle"],[659,659,.18,.54,"triangle"],[784,784,.18,.66,"triangle"],[1046,1046,.45,.78,"triangle"]],
     egg:[[523,523,.1,0,"square"],[659,659,.1,.1,"square"],[784,784,.1,.2,"square"],[1046,1046,.22,.3,"square"]]
   };
-  const wake = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume(); };
-  ["pointerdown","keydown"].forEach(t => addEventListener(t, wake, true));   // browsers need one click first
+  const wake = () => {
+    try {
+      if(!ac || ac.state === "closed") ac = new (window.AudioContext || window.webkitAudioContext)();
+      if(ac.state !== "running") return ac.resume().catch(() => {});
+    } catch(e){}
+    return Promise.resolve();
+  };
+  // browsers need a click, tap or key first (and can pause audio again later)
+  ["pointerdown","pointerup","touchend","click","keydown"].forEach(t => addEventListener(t, wake, true));
   const play = name => {
-    if(muted || !ac || ac.state !== "running" || performance.now() - (last[name] || 0) < 70) return;
+    if(muted || !ac || performance.now() - (last[name] || 0) < 70) return;
+    if(ac.state !== "running"){
+      // still waking up: play it as soon as it is ready (but not long after)
+      const asked = performance.now();
+      if(navigator.userActivation?.hasBeenActive) wake().then(() => { if(ac.state === "running" && performance.now() - asked < 300) play(name); });
+      return;
+    }
     last[name] = performance.now();
     (S[name] || []).forEach(([a, b, len, wait, type]) => {
       const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + wait;
@@ -527,6 +542,22 @@ const sfx = (() => {
     });
     document.addEventListener("pointerdown", e => { if(e.target.closest(".dragh,#pong.manual,#stage.zoomed .model.focus")) play("grab"); }, true);
   });
+  // run the intro with its sound. If the browser blocks sound until a click, ask for one first.
+  play.start = intro => {
+    const go = () => { play("boot"); intro(); };
+    wake();
+    if(muted || !ac || ac.state === "running") return go();
+    setTimeout(() => {
+      if(ac.state === "running") return go();
+      const gate = document.createElement("div");
+      gate.className = "modal solid"; gate.id = "bootGate";
+      gate.innerHTML = '<div><div class="pbar"><span>&#128193; Patient #1369</span></div><div class="pbody"><div>Reference sheet ready.</div><button class="pbtn">OPEN FILE</button></div></div>';
+      document.body.appendChild(gate);
+      const btn = gate.querySelector("button");
+      btn.onclick = () => { gate.remove(); wake().then(go); };
+      btn.focus();
+    }, 150);
+  };
   return play;
 })();
 </script>
@@ -1482,6 +1513,18 @@ function rickWin(cx, cy){
 }
 const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 const FUN = [
+  {icon:"&#128221;", title:"Patient File", body:"Your file says you are <b>100% down bad</b>. Would you like a second opinion?", btn:"SECOND OPINION"},
+  {icon:"&#128138;", title:"Time For Your Meds", body:"Nurse says it is time for your daily dose of <b>cuteness</b>.", btn:"TAKE DOSE"},
+  {icon:"&#128248;", title:"Camera Detected", body:"We saw that. We saw you zooming in.", btn:"I DID NOTHING"},
+  {icon:"&#128148;", title:"Heart.exe", body:"Heart.exe has stopped responding because you have not clicked her yet.", btn:"REVIVE"},
+  {icon:"&#128230;", title:"Package Waiting", body:"Your package of <b>1x emotional damage</b> could not be delivered.", btn:"REDELIVER"},
+  {icon:"&#128049;", title:"Cat Ears Required", body:"This website requires cat ears to continue. Install now?", btn:"INSTALL EARS"},
+  {icon:"&#9203;", title:"Limited Offer", body:"Only <b>00:00:01</b> left to claim absolutely nothing!", btn:"CLAIM NOTHING"},
+  {icon:"&#129302;", title:"Are You A Robot?", body:"Prove you are human by pressing the very suspicious button.", btn:"I AM HUMAN"},
+  {icon:"&#128190;", title:"Delete System13?", body:"Deleting System13 will make your PC 13% more haunted.", btn:"DELETE"},
+  {icon:"&#128142;", title:"Free Sparkles", body:"You have been selected to receive <b>9,999 free sparkles</b>!", btn:"GIMME"},
+  {icon:"&#128064;", title:"Someone Is Watching", body:"1 anonymous patient is looking at your screen right now.", btn:"WHO?!"},
+  {icon:"&#128276;", title:"Final Warning", body:"This is your final warning. The next one is also final.", btn:"OKAY..."},
   {icon:"&#9888;", title:"Warning", body:"Your computer has <b>1 VIRUS!!!</b><br>Click to remove it NOW.", btn:"REMOVE VIRUS"},
   {icon:"&#128293;", title:"Hot Singles Nearby", body:"Hot MILFs in your area want to chat with YOU!!!", btn:"CHAT NOW"},
   {icon:"&#127873;", title:"You Won!", body:"Congratulations! You are visitor <b>#1,000,000</b>!", btn:"CLAIM PRIZE", url:RICK},
@@ -1504,10 +1547,12 @@ function clickMe(){
   if(zoomed()){ setTimeout(clickMe, 1000); return; }
   spawn({icon:"&#128073;", title:"I Know You Want To...", body:'<div class="big"><span class="arr">&#9664;</span> CLICK ME!!!</div>'}, {fixed:true, right:true, sticky:true, u:0, v:.45, pf:15});
 }
-setTimeout(() => document.body.classList.add("ready"), 60);
-setTimeout(() => autoHint(models.length > 1 ? "sel" : "one"), 700);
-if(models.length > 1) setTimeout(clickMe, 2900);
-if(models.length > 1) setTimeout(() => { funTick(); setInterval(funTick, 3500); }, 5000);
+sfx.start(() => {
+  setTimeout(() => document.body.classList.add("ready"), 60);
+  setTimeout(() => autoHint(models.length > 1 ? "sel" : "one"), 700);
+  if(models.length > 1) setTimeout(clickMe, 2900);
+  if(models.length > 1) setTimeout(() => { funTick(); setInterval(funTick, 3500); }, 5000);
+});
 
 // ===== clothes toggle (only on pages with PAGE.nudeVideo) =====
 if(PAGE.nudeVideo){
