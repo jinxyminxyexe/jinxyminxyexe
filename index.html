@@ -40,15 +40,14 @@ body{height:100vh;height:100dvh;overflow:hidden;font-family:var(--font);backgrou
 #hint{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);background:var(--red);color:#fff;border:2px solid #fff;padding:6px 14px;font-size:14px;width:max-content;max-width:96%;text-align:center;pointer-events:none}
 #pink,#black{cursor:grab}
 #main{cursor:grab}
-.zoomed #main{cursor:grab}
+#stage.zoomed .model.focus{cursor:grab}
 #pink{left:17%} #main{left:50%} #black{left:83%}
 #stage:not(.zoomed).picking .model:not(.active){opacity:.4;filter:saturate(.4)}
 .model.active video{filter:drop-shadow(0 0 14px #fff)}
 
 .zoomed .model{pointer-events:none}
-.zoomed #pink,.zoomed #black{opacity:var(--ghost)}
-.zoomed #main{height:calc(250% * var(--z,1));left:calc(50% + var(--shift));filter:none;z-index:2;pointer-events:auto}
-.zoomed.open #main{left:28%}
+#stage.zoomed .model.focus{height:calc(250% * var(--z,1));left:calc(50% + var(--shift));filter:none;z-index:2;pointer-events:auto}
+#stage.zoomed.open .model.focus{left:28%}
 .dragging #main{transition:left .7s,height .7s}
 
 .spot{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:calc(26px * var(--z,1));height:calc(25px * var(--z,1));cursor:pointer;display:none}
@@ -83,8 +82,8 @@ body:has(.editing) #out{display:block}
 @media (max-width:700px){
   #reset{top:76px;right:8px}
   .model{height:auto;width:33%;top:15%}
-  .zoomed #main{width:auto}
-  .zoomed.open #main{left:50%}
+  #stage.zoomed .model.focus{width:auto}
+  #stage.zoomed.open .model.focus{left:50%}
   #win{width:92vw;right:4vw;top:auto;bottom:8px;transform:scale(.9)}
   .open #win{transform:none}
 }
@@ -102,7 +101,6 @@ body:has(.editing) #out{display:block}
 #pink{--sd:.1s} #main{--sd:0s} #black{--sd:.2s}
 body.ready .model{scale:1}
 .model.missing{border-radius:12px}
-.open #pink,.open #black{opacity:0}
 #hint,#back,#reset{border-radius:10px;box-shadow:var(--bevel)}
 .spot:hover::after{border-radius:6px}
 #win{border-radius:14px;box-shadow:var(--bevel),8px 8px 0 #0006;transform:translateY(-50%) scale(0);transition:transform .22s cubic-bezier(.6,-.28,.735,.045),opacity .2s,visibility .22s}
@@ -138,7 +136,7 @@ body.ready .model{scale:1}
 button{cursor:pointer}
 button:hover{filter:brightness(.8)}
 .zoomed #reset,.zoomed #hint{display:none}
-.max #main{opacity:0;pointer-events:none}
+.max .model.focus{opacity:0;pointer-events:none}
 #win{border:3px solid var(--dark)}
 .open #win{transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .15s,visibility .3s,right .45s ease,width .45s ease}
 #bar{font-size:18px;padding:7px 2px;gap:10px}
@@ -167,9 +165,9 @@ button{font-family:inherit}
 .spot svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 4px #f00) drop-shadow(0 0 12px #f00) drop-shadow(0 0 24px #ff2a2a) drop-shadow(0 0 36px #f00)}
 .spot:hover{filter:none}
 .model{z-index:0}.model.active{z-index:2}
-.zoomed #main{z-index:2}
-.zoomed #main.pan{transition:left .7s,opacity .4s,filter .4s,scale .8s cubic-bezier(.34,1.56,.64,1)}
-.zoomed #main.pan.wz{transition:left .7s,top .12s ease-out,height .12s ease-out,opacity .4s,filter .4s}
+#stage.zoomed .model.focus{z-index:2}
+#stage.zoomed .model.focus.pan{transition:left .7s,opacity .4s,filter .4s,scale .8s cubic-bezier(.34,1.56,.64,1)}
+#stage.zoomed .model.focus.pan.wz{transition:left .7s,top .12s ease-out,height .12s ease-out,opacity .4s,filter .4s}
 .pbar span{white-space:normal;overflow:visible;text-overflow:clip}
 .pw{max-width:none}
 #egg{position:absolute;z-index:2;right:4%;bottom:46px;max-height:calc(100% - 80px);object-fit:contain;object-position:bottom;border-radius:10px;opacity:0;pointer-events:none}
@@ -298,9 +296,8 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 }
 @media (max-width:900px){ body:has(.mb) #socWin{display:none} .ui #start{padding:0 4px} #start .logo{width:20px;height:20px} }
 /* ===== v4 ===== */
-body:has(#stage.zoomed) #viewWin{display:none}   /* so it never covers the BACK button */
 /* your cursor: add cursor.png (32x32). Drag and click cursors stay normal. */
-html,body,#stage,.zoomed #main.missing{cursor:url(cursor.png) 0 0,auto}
+html,body,#stage,#stage.zoomed .model.focus.missing{cursor:url(cursor.png) 0 0,auto}
 .trail{position:fixed;z-index:100;pointer-events:none;color:#ff7fa8;font-size:14px;line-height:1;text-shadow:0 0 3px #fff;animation:trail .6s ease-out forwards}
 img.trail{width:18px;height:18px;object-fit:contain}
 @keyframes trail{to{opacity:0;scale:.3;translate:0 12px}}
@@ -321,16 +318,40 @@ img.trail{width:18px;height:18px;object-fit:contain}
 /* every popup dims while a model is hovered */
 .pw,.mb,.rw,.tipwin{transition:opacity .2s}
 body:has(#stage.picking) :is(.pw.show,.mb,.rw,.tipwin){opacity:var(--ghost)}
-/* popups stay alive and clickable while zoomed */
-.zoomed .pw.show{opacity:1;scale:1;pointer-events:auto}
-.zoomed .pw{z-index:3}
-.open .pw.show{opacity:1;scale:1}
-.zoomed.open .pw{z-index:2}
 /* materials: small separate windows side by side */
 #swatches{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px}
 .mat{flex:0 0 auto;width:max-content;max-width:100%}
 .mat .row{flex-wrap:wrap}
 @media (max-width:900px){ .app>img{width:20px;height:20px} }
+/* ===== v5 ===== */
+#stage.zoomed .model:not(.focus){opacity:var(--ghost)}
+#stage.open .model:not(.focus){opacity:0}
+/* the middle model steps aside when a side model takes the centre */
+#stage.zoomed:has(#pink.focus) #main{left:17%}
+#stage.zoomed:has(#black.focus) #main{left:83%}
+#stage .model:not(.focus) .spot{display:none}
+#stage:not(.zoomed) .model .spot{display:none}
+#stage.editing .model .spot{display:block}
+/* windows sit under a hovered or zoomed model; faded when zoomed, gone with a close-up open */
+.pw{z-index:0}
+#socWin{position:absolute;bottom:8px;z-index:0;transition:opacity .2s}
+#socWin[hidden]{display:none}
+#msgs{z-index:1}
+#stage.zoomed :is(.pw.show,.tipwin,.rw){opacity:var(--ghost);pointer-events:none;z-index:0}
+#stage.open :is(.pw.show,.tipwin,.rw){opacity:0;visibility:hidden}
+/* help button + hints on the left */
+#q{left:14px;right:auto}
+#msgs{left:14px;right:auto;align-items:flex-start}
+.mb{transform-origin:bottom left}
+/* curved "you can rotate me" arrows */
+.rot{position:absolute;top:56%;width:11%;pointer-events:none;opacity:.85;animation:rotl 1.2s ease-in-out infinite alternate}
+.rot.l{left:4%}
+.rot.r{right:4%;scale:-1 1;animation-name:rotr}
+.rot svg{width:100%;display:block;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--dark))}
+@keyframes rotl{to{translate:-5px 0}}
+@keyframes rotr{to{translate:5px 0}}
+#stage.zoomed .rot{display:none}
+.ui .nav:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -340,9 +361,9 @@ body:has(#stage.picking) :is(.pw.show,.mb,.rw,.tipwin){opacity:var(--ghost)}
   <div id="grid"></div>
 
   <!-- 360 spin videos: change the file names here -->
-  <div class="model" id="pink" data-name="pink.webm"><video src="pink.webm" muted loop playsinline preload="auto"></video></div>
-  <div class="model" id="main" data-name="main.webm"><video src="main.webm" muted loop playsinline preload="auto"></video></div>
-  <div class="model" id="black" data-name="black.webm"><video src="black.webm" muted loop playsinline preload="auto"></video></div>
+  <div class="model" id="pink" data-name="pink.webm"><video src="pink.webm" muted loop playsinline preload="auto"></video><span class="rot l"><svg viewBox="0 0 40 80" aria-hidden="true"><path d="M30 8C6 22 6 58 30 72"/><path d="M18 70l12 2-3-12M18 10l12-2-3 12"/></svg></span><span class="rot r"><svg viewBox="0 0 40 80" aria-hidden="true"><path d="M30 8C6 22 6 58 30 72"/><path d="M18 70l12 2-3-12M18 10l12-2-3 12"/></svg></span></div>
+  <div class="model" id="main" data-name="main.webm"><video src="main.webm" muted loop playsinline preload="auto"></video><span class="rot l"><svg viewBox="0 0 40 80" aria-hidden="true"><path d="M30 8C6 22 6 58 30 72"/><path d="M18 70l12 2-3-12M18 10l12-2-3 12"/></svg></span><span class="rot r"><svg viewBox="0 0 40 80" aria-hidden="true"><path d="M30 8C6 22 6 58 30 72"/><path d="M18 70l12 2-3-12M18 10l12-2-3 12"/></svg></span></div>
+  <div class="model" id="black" data-name="black.webm"><video src="black.webm" muted loop playsinline preload="auto"></video><span class="rot l"><svg viewBox="0 0 40 80" aria-hidden="true"><path d="M30 8C6 22 6 58 30 72"/><path d="M18 70l12 2-3-12M18 10l12-2-3 12"/></svg></span><span class="rot r"><svg viewBox="0 0 40 80" aria-hidden="true"><path d="M30 8C6 22 6 58 30 72"/><path d="M18 70l12 2-3-12M18 10l12-2-3 12"/></svg></span></div>
 
     <button id="back">&lt; BACK</button>
   <button id="reset">&#8634; RESET</button>
@@ -363,6 +384,7 @@ body:has(#stage.picking) :is(.pw.show,.mb,.rw,.tipwin){opacity:var(--ghost)}
 <script>
 // Settings shared by every page. Edit the links here.
 const SITE = {
+  newTab: "https://www.google.com",   // what the top-bar X opens
   // [icon, name, link]
   socials: [
     ["twitch",    "Twitch",    "https://www.twitch.tv/jinxyminxyexe"],
@@ -374,6 +396,8 @@ const SITE = {
   ]
 };
 
+// add "pajama", "straitjacket", "nsfw" here when they are ready
+const ENABLED = ["main"];
 const VIEWS = {
 main: {
 id: "main",
@@ -444,7 +468,7 @@ closeups: [
 video: "nsfw.webm"
 }
 };
-const PAGE = VIEWS[location.hash.slice(1)] || VIEWS.main;
+const PAGE = (ENABLED.includes(location.hash.slice(1)) && VIEWS[location.hash.slice(1)]) || VIEWS.main;
 // outfit views have one model: swap its video and remove the pink and black ones
 if(PAGE.id !== "main"){
   document.getElementById("pink").remove(); document.getElementById("black").remove();
@@ -511,16 +535,15 @@ document.body.insertAdjacentHTML("beforeend", `
     <time id="clock"></time>
   </div>
 </footer>
-<div id="socWin" class="tipwin"><div class="pbar"><span>&#128150; Socials</span><button class="wb" aria-label="Close">${line('<path d="m5 5 14 14M19 5 5 19"/>')}</button></div>
-  <div class="pbody"><div>Click for socials!</div><span class="arrd">&#9660;</span></div></div>
-<div id="viewWin" class="tipwin"><div class="pbar"><span>&#128085; Outfits</span><button class="wb" aria-label="Close">${line('<path d="m5 5 14 14M19 5 5 19"/>')}</button></div>
-  <div class="pbody"><span class="arru">&#9650;</span><div>Click View for different views!</div></div></div>
 <div class="modal" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageQ" hidden><div>
   <div class="pbar"><span>&#9888; Age check</span></div>
   <div class="pbody"><div id="ageQ">This area contains adult content.<br><b>Are you 18 or older?</b></div>
   <div class="row"><button class="pbtn" id="ageYes">Yes, continue</button><button class="pbtn" id="ageNo">No</button></div></div></div></div>`);
 
 const q = s => document.querySelector(s);
+q("#stage").insertAdjacentHTML("beforeend", `<div id="socWin" class="tipwin" hidden><div class="pbar"><span>&#128150; Socials</span><button class="wb" aria-label="Close">${line('<path d="m5 5 14 14M19 5 5 19"/>')}</button></div>
+  <div class="pbody"><div>Click for socials!</div><span class="arrd">&#9660;</span></div></div>`);
+setTimeout(() => { const w = q("#socWin"); if(w){ w.hidden = false; placeSoc(); } }, 1800);
 
 // real time, in the visitor's own timezone
 const tick = () => q("#clock").textContent = new Date().toLocaleTimeString("en-US", {hour:"numeric", minute:"2-digit"}).replace(/\s/g, "");
@@ -545,20 +568,10 @@ const placeSoc = () => {
 addEventListener("resize", placeSoc); addEventListener("load", placeSoc); placeSoc();
 soc.querySelector(".wb").onclick = () => soc.remove();
 
-// "click View" window sits under the View button
-const vw = q("#viewWin");
-const placeView = () => {
-  if(!vw.isConnected) return;
-  const r = q("#viewMenu>button").getBoundingClientRect();
-  vw.style.left = Math.max(6, r.left + r.width / 2 - vw.offsetWidth / 2) + "px";
-};
-addEventListener("resize", placeView); addEventListener("load", placeView); placeView();
-vw.querySelector(".wb").onclick = () => vw.remove();
-
 // View menu
 const vb = q("#viewMenu>button"), drop = q("#viewMenu .drop");
 const menu = on => { drop.hidden = !on; vb.setAttribute("aria-expanded", on); };
-vb.onclick = e => { e.stopPropagation(); menu(drop.hidden); vw.remove(); };
+vb.onclick = e => { e.stopPropagation(); menu(drop.hidden); };
 addEventListener("pointerdown", e => { if(!e.target.closest("#viewMenu")) menu(false); });
 addEventListener("keydown", e => { if(e.key === "Escape") menu(false); });
 
@@ -577,6 +590,7 @@ document.querySelectorAll("[data-view]").forEach(a => a.onclick = e => {
   e.preventDefault(); menu(false);
   const id = a.dataset.view;
   if(id === here) return;
+  if(!ENABLED.includes(id)){ msgBox(`<b>${a.textContent}</b> is coming soon.`); return; }
   const go = () => location.hash = id;
   if(id === "nsfw" && !allowed()) ask(go); else go();
 });
@@ -586,12 +600,11 @@ if(here === "nsfw" && !allowed()) ask(() => {}, true);
 addEventListener("hashchange", () => location.reload());
 
 // window buttons + browser buttons
-q("#navBack").onclick = () => history.back();
-q("#navFwd").onclick = () => history.forward();
 q("#navReload").onclick = () => location.reload();
 q("#wbMax").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 q("#wbMin").onclick = () => q("#back").click();
-q("#wbX").onclick = leave;   // closes the page
+// X: opens a new tab, then closes this one (browsers only allow closing in some cases)
+q("#wbX").onclick = () => { window.open(SITE.newTab, "_blank", "noopener"); window.close(); };
 q("#start").onclick = () => here === "main" ? q("#back").click() : location.hash = "main";
 // other menus: placeholders for later
 document.querySelectorAll("[data-menu]").forEach(b => b.onclick = () => msgBox(`<b>${b.dataset.menu}</b> is coming soon.`));
@@ -602,6 +615,7 @@ document.querySelectorAll("[data-search]").forEach(i => i.addEventListener("keyd
   const t = i.value.trim().toLowerCase().replace(/ /g, "_");
   const c = t && PAGE.closeups.find(c => c.title.toLowerCase().includes(t));
   if(!c){ msgBox("No close-up found with that name."); return; }
+  if(zoomed() && focus !== main) zoomOut();
   if(!zoomed()) zoomIn();
   openCloseup(c); i.value = ""; i.blur();
 }));
@@ -641,9 +655,10 @@ function msgBox(html){
 }
 const seen = {};
 const HINTS = {
-  sel:"Use the <b>&larr; &rarr; arrow keys</b> to rotate all the models, or <b>click and drag</b> one to rotate just that one. Click the <b>middle model</b> to zoom in.",
+  sel:"Use the <b>&larr; &rarr; arrow keys</b> to rotate all the models, or <b>click and drag</b> one to rotate just that one. Click <b>any model</b> to zoom in.",
   zoom:"<b>Drag</b> sideways to rotate and up or down to move (arrow keys work too). <b>Scroll</b> to zoom in and out. Click a <b>&hearts;</b> for a close-up video of that part, plus its swatches, hex codes and material info.",
   one:"<b>Click and drag</b> to rotate her. Click the model to zoom in.",
+  side:"<b>Drag</b> to rotate and move her (arrow keys work too). <b>Scroll</b> to zoom in and out.",
   _:""
 };
 function tipFor(c){
@@ -652,7 +667,7 @@ function tipFor(c){
   else if(["lr","ud","spin"].includes(c.mode)) t += " Flip the <b>switch</b> to rotate the video yourself by dragging it.";
   return t;
 }
-function showHelp(){ msgBox(stage.classList.contains("open") && curC ? tipFor(curC) : HINTS[zoomed() ? "zoom" : models.length > 1 ? "sel" : "one"]); }
+function showHelp(){ msgBox(stage.classList.contains("open") && curC ? tipFor(curC) : HINTS[zoomed() ? (focus === main ? "zoom" : "side") : models.length > 1 ? "sel" : "one"]); }
 function autoHint(k){ if(seen[k]) return; seen[k] = 1; msgBox(HINTS[k]); }
 $("q").onclick = showHelp;
 const closeups = PAGE.closeups;
@@ -901,26 +916,31 @@ function highlight(m){
 let z = 1, ty = .02, wzT = 0;
 const ZMAX = 1.6;
 function clampTy(){ ty = Math.min(.02, Math.max(1 - 2.5 * z, ty)); }
-function applyPan(){ main.style.top = ty * 100 + "%"; main.style.setProperty("--z", z); }
+let focus = main;
+function applyPan(){ focus.style.top = ty * 100 + "%"; focus.style.setProperty("--z", z); }
 function move(d){ ty += d; clampTy(); applyPan(); }
 function zoomBy(d){
   const f = (.5 - ty) / (2.5 * z);
   z = Math.min(ZMAX, Math.max(1, z + d));
   ty = .5 - f * 2.5 * z; clampTy(); applyPan();
 }
-function zoomIn(){
-  highlight(null); stage.classList.add("zoomed"); z = 1; ty = .02; applyPan();
-  setTimeout(() => { if(zoomed()) main.classList.add("pan"); }, 800);
-  setTimeout(() => { if(zoomed()) autoHint("zoom"); }, 600);
+function zoomIn(m = main){
+  if(zoomed()) return;
+  focus = m; zm = m; record();
+  highlight(null); m.classList.add("focus"); stage.classList.add("zoomed"); z = 1; ty = .02; applyPan();
+  setTimeout(() => { if(zoomed() && focus === m) m.classList.add("pan"); }, 800);
+  setTimeout(() => { if(zoomed()) autoHint(focus === main ? "zoom" : "side"); }, 600);
 }
-function closeWin(){ winEl.style.translate = ""; clearTimeout(swapT); curC = null; stage.classList.remove("open","max"); winEl.classList.remove("swap"); egg.classList.remove("on"); stopClip(); }
+function closeWin(){ want = null; record(); winEl.style.translate = ""; clearTimeout(swapT); curC = null; stage.classList.remove("open","max"); winEl.classList.remove("swap"); egg.classList.remove("on"); stopClip(); }
 function zoomOut(){
   if(!zoomed()) return;
-  closeWin(); main.classList.remove("pan","wz"); stage.classList.remove("zoomed");
-  main.style.top = ""; main.style.removeProperty("--z"); msgClear();
+  closeWin(); zm = null; record();
+  focus.classList.remove("focus","pan","wz"); stage.classList.remove("zoomed");
+  focus.style.top = ""; focus.style.removeProperty("--z"); msgClear();
 }
 let curC = null, swapT = 0;
 function openCloseup(c){
+  want = c; record();
   const isOpen = stage.classList.contains("open");
   if(isOpen && curC === c && !winEl.classList.contains("swap")) return;
   const load = () => {
@@ -933,28 +953,52 @@ function openCloseup(c){
   else load();
 }
 
+// top-bar back / forward: steps through what you opened on this site, never leaves it
+let zm = null, want = null, hist = [[null, null]], hi = 0, replaying = false, pending = false;
+function navState(){ $("navBack").disabled = hi === 0; $("navFwd").disabled = hi === hist.length - 1; }
+function record(){
+  if(replaying || pending) return;
+  pending = true;
+  queueMicrotask(() => {
+    pending = false;
+    if(hist[hi][0] === zm && hist[hi][1] === want) return;
+    hist.splice(++hi, Infinity, [zm, want]); navState();
+  });
+}
+function goHist(d){
+  if(!hist[hi + d]) return;
+  const [m, c] = hist[hi += d];
+  replaying = true;
+  if(zoomed() && focus !== m) zoomOut();
+  if(m && !zoomed()) zoomIn(m);
+  if(c) openCloseup(c); else if(want) closeWin();
+  replaying = false; navState();
+}
+$("navBack").onclick = () => goHist(-1);
+$("navFwd").onclick = () => goHist(1);
+navState();
+
 // dragging: sideways rotates, up/down scrolls (zoomed only)
 let drag = null, dragged = false;
 stage.addEventListener("pointerdown", e => {
   dragged = false;
-  if(e.target.closest("button,#win,.mb,.pw,.rw")) return;
-  const m = zoomed() ? main : e.target.closest(".model");
+  if(e.target.closest("button,#win,.mb,.pw,.rw,.tipwin")) return;
+  const m = zoomed() ? focus : e.target.closest(".model");
   if(!m) return;
   e.preventDefault();
-  drag = {m, x:e.clientX, y:e.clientY, axis:null};
+  drag = {m, x:e.clientX, y:e.clientY, moved:false};
   if(!zoomed()) highlight(m);
 });
 addEventListener("pointermove", e => {
   if(!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if(!drag.axis){
+  if(!drag.moved){
     if(Math.hypot(dx, dy) < 6) return;
-    drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-    dragged = true; stage.classList.add("dragging");
+    drag.moved = true; dragged = true; stage.classList.add("dragging");
   }
   // change + to - if she turns the wrong way
-  if(drag.axis === "x") rotateTo(drag.m, drag.m.angle - dx * .5);
-  else if(zoomed()) move(dy / stage.clientHeight);
+  if(dx) rotateTo(drag.m, drag.m.angle - dx * .5);
+  if(zoomed()) move(dy / stage.clientHeight);
   drag.x = e.clientX; drag.y = e.clientY;
 });
 const endDrag = e => {
@@ -972,7 +1016,7 @@ models.forEach(m => {
   v.addEventListener("seeked", () => seek(m));
   m.addEventListener("pointerenter", () => { if(!zoomed() && !drag) highlight(m); });
   m.addEventListener("pointerleave", () => { if(!zoomed() && !drag) highlight(null); });
-  m.addEventListener("click", () => { if(!zoomed() && !dragged && m === main) zoomIn(); });
+  m.addEventListener("click", () => { if(!zoomed() && !dragged) zoomIn(m); });
 });
 
 // edit mode (index.html?edit): drag the hearts into place
@@ -1002,7 +1046,7 @@ closeups.forEach(c => {
 if(editing){ stage.classList.add("editing"); printList(); }
 rotateTo(main, 0);
 
-stage.addEventListener("wheel", e => { if(zoomed() && !e.target.closest("#win,.mb")){ main.classList.add("wz"); clearTimeout(wzT); wzT = setTimeout(() => main.classList.remove("wz"), 250); zoomBy(-e.deltaY / 900); } }, {passive:true});
+stage.addEventListener("wheel", e => { if(zoomed() && !e.target.closest("#win,.mb")){ focus.classList.add("wz"); clearTimeout(wzT); wzT = setTimeout(() => focus.classList.remove("wz"), 250); zoomBy(-e.deltaY / 900); } }, {passive:true});
 $("close").onclick = closeWin;
 $("back").onclick = zoomOut;
 // reset: turn every model back to face front
@@ -1028,7 +1072,7 @@ function tick(now){
   const up = (held.has("ArrowDown") ? 1 : 0) - (held.has("ArrowUp") ? 1 : 0);
   if(turn){
     const hovered = models.filter(m => m.classList.contains("active"));
-    (zoomed() ? [main] : hovered.length ? hovered : models).forEach(m => rotateTo(m, m.angle + turn * 90 * dt));
+    (zoomed() ? [focus] : hovered.length ? hovered : models).forEach(m => rotateTo(m, m.angle + turn * 90 * dt));
   }
   if(up && zoomed()) move(-up * .9 * dt);
   requestAnimationFrame(tick);
@@ -1057,20 +1101,21 @@ function place(p){
   if(p.cx !== undefined) l = Math.max(8, Math.min(W - w - 8, p.cx * W - w / 2));
   e.left = l + "px"; e.top = 6 + p.v * Math.max(0, H - h - 12) + "px";
 }
-function hitsMsg(p){
-  const s = stage.getBoundingClientRect(), e = p.el;
-  const l = s.left + e.offsetLeft, t = s.top + e.offsetTop;
-  return [MSGS, $("q")].some(n => {
-    if(n === MSGS && !MSGS.children.length) return false;
-    const q = n.getBoundingClientRect();
-    return !(l + e.offsetWidth < q.left || l > q.right || t + e.offsetHeight < q.top || t > q.bottom);
+// true if the popup would cover another window or button
+function overlaps(p){
+  const a = p.el, s = stage.getBoundingClientRect(), pad = 12;
+  const l = s.left + a.offsetLeft, t = s.top + a.offsetTop;
+  return [...document.querySelectorAll(".pw,.mb,.rw,.tipwin,#q,#reset")].some(n => {
+    if(n === a || !n.offsetWidth) return false;
+    // layout position, so the pop-in animation doesn't shrink the box
+    const r = n.matches(".pw") ? {left:s.left + n.offsetLeft, top:s.top + n.offsetTop, width:n.offsetWidth, height:n.offsetHeight} : n.getBoundingClientRect();
+    return l < r.left + r.width + pad && l + a.offsetWidth + pad > r.left && t < r.top + r.height + pad && t + a.offsetHeight + pad > r.top;
   });
 }
 function closePop(p){
   p.el.classList.remove("show");
   const i = popups.indexOf(p); if(i >= 0) popups.splice(i, 1);
   setTimeout(() => p.el.remove(), 300);
-  if(p.o && p.o.sticky){ const {d, o} = p; setTimeout(() => spawn(d, o), 700); }
 }
 function spawn(d, o = {}){
   const el = document.createElement("div");
@@ -1082,20 +1127,21 @@ function spawn(d, o = {}){
   if(o.fixed) place(p);
   else {
     let ok = false;
-    for(let i = 0; i < 15 && !ok; i++){ place(p); ok = !hitsMsg(p); if(!ok){ p.u = Math.random(); p.v = Math.random(); } }
-    if(!ok){ popups.splice(popups.indexOf(p), 1); el.remove(); return; }
+    for(let i = 0; i < 80 && !ok; i++){ p.u = Math.random(); p.v = Math.random(); place(p); ok = !overlaps(p); }
+    if(!ok){ popups.splice(popups.indexOf(p), 1); el.remove(); return false; }
   }
   el.querySelector(".wb").onclick = () => closePop(p);
   makeDrag(el, el.querySelector(".pbar"));
   const b = el.querySelector(".pbtn");
   if(b) b.onclick = e => { rickWin(e.clientX, e.clientY); closePop(p); };
   void el.offsetWidth; el.classList.add("show");
+  return true;
 }
 addEventListener("resize", () => popups.forEach(place));
 models.forEach(m => m.querySelector("video").addEventListener("loadedmetadata", () => popups.forEach(place)));
 
 // popup buttons play one of these at random (all of them before any repeats)
-const VIDS = ["rickroll.webm","burnice.webm","idiot.webm","hah.webm","meow.webm"];
+const VIDS = ["rickroll.webm","burnice.webm","HAH.webm","meow.webm"];
 let vidBag = [];
 function nextVid(){
   if(!vidBag.length) vidBag = [...VIDS].sort(() => Math.random() - .5);
@@ -1105,16 +1151,20 @@ function rickWin(cx, cy){
   const s = stage.getBoundingClientRect(), el = document.createElement("div");
   el.className = "rw";
   el.innerHTML = `<div class="pbar"><span>&#128250; xdx</span><button class="wb" aria-label="Close">${IC.x}</button></div><video src="${nextVid()}" autoplay loop playsinline></video>`;
-  el.querySelector("video").volume = .5;
+  el.querySelector("video").volume = .25;
   const w = Math.min(340, s.width * .8), h = w * 9 / 16 + 50;
   el.style.width = w + "px";
   el.style.left = Math.max(4, Math.min(s.width - w - 4, cx - s.left - w / 2)) + "px";
   el.style.top = Math.max(4, Math.min(s.height - h - 4, cy - s.top - h / 2)) + "px";
   stage.appendChild(el); makeDrag(el, el.querySelector(".pbar"));
   const x = el.querySelector(".wb");
+  let dodges = 0;   // after 3 jumps it gives up and can be closed
   const dodge = e => {
+    if(dodges >= 3) return;
     const r = x.getBoundingClientRect(), bx = r.left + r.width / 2, by = r.top + r.height / 2;
     if(e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;   // only the square itself
+    if(e.type === "pointerdown") e.preventDefault();
+    dodges++;
     let dx = bx - e.clientX, dy = by - e.clientY, d = Math.hypot(dx, dy);
     if(d < 1){ dx = 1; dy = 0; d = 1; }
     const S = stage.getBoundingClientRect(), R = el.getBoundingClientRect(), W = R.width, H = R.height;
@@ -1130,7 +1180,7 @@ function rickWin(cx, cy){
     el.style.left = l + "px"; el.style.top = t + "px";
   };
   addEventListener("pointermove", dodge); x.addEventListener("pointerdown", dodge);
-  x.onclick = e => e.preventDefault();
+  x.onclick = () => { if(dodges < 3) return; removeEventListener("pointermove", dodge); el.remove(); };
 }
 const RICK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
 const FUN = [
@@ -1145,20 +1195,21 @@ const FUN = [
   {icon:"&#128012;", title:"Slow PC Detected", body:"Your PC is 400% slower than it should be!", btn:"BOOST NOW"},
   {icon:"&#128737;", title:"Antivirus Expired", body:"Your antivirus expired 3 years ago. Renew for only 99 hearts.", btn:"RENEW"}
 ];
-let queue = [], last = null;
-const shuffle = a => a.sort(() => Math.random() - .5);
+// only 3 ads per visit, and only while you're on the 3-model screen
+const ADS = [...FUN].sort(() => Math.random() - .5).slice(0, 3);
 function funTick(){
-  if(popups.filter(p => !p.fixed).length >= MAXPOP) return;
-  const shown = popups.map(p => p.d), ok = d => !shown.includes(d) && d !== last;
-  if(!queue.some(ok)) queue = shuffle(FUN.filter(ok));
-  if(!queue.length) return;
-  last = queue.splice(queue.findIndex(ok), 1)[0];
-  spawn(last);
+  if(zoomed() || document.hidden || !ADS.length) return;
+  if(spawn(ADS[0])) ADS.shift();
+}
+// "click me" comes third, once, when you're on the 3-model screen
+function clickMe(){
+  if(zoomed()){ setTimeout(clickMe, 1000); return; }
+  spawn({icon:"&#128073;", title:"I Know You Want To...", body:'<div class="big"><span class="arr">&#9664;</span> CLICK ME!!!</div>'}, {fixed:true, right:true, u:0, v:.45, pf:15});
 }
 setTimeout(() => document.body.classList.add("ready"), 60);
 setTimeout(() => autoHint(models.length > 1 ? "sel" : "one"), 700);
-if(models.length > 1) setTimeout(() => spawn({icon:"&#128073;", title:"I Know You Want To...", body:'<div class="big"><span class="arr">&#9664;</span> CLICK ME!!!</div>'}, {fixed:true, right:true, sticky:true, u:0, v:.45, pf:15}), 2000);
-setTimeout(() => { funTick(); setInterval(funTick, 4000); }, 4500);
+if(models.length > 1) setTimeout(clickMe, 2900);
+if(models.length > 1) setTimeout(() => { funTick(); setInterval(funTick, 3500); }, 5000);
 
 // ===== clothes toggle (only on pages with PAGE.nudeVideo) =====
 if(PAGE.nudeVideo){
