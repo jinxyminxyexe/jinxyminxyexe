@@ -297,8 +297,8 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 @media (max-width:900px){ body:has(.mb) #socWin{display:none} .ui #start{padding:0 4px} #start .logo{width:20px;height:20px} }
 /* ===== v4 ===== */
 /* your cursor: add cursor.png (32x32). Drag and click cursors stay normal. */
-html,body,#stage,#stage.zoomed .model.focus.missing{cursor:url(cursor.png) 0 0,auto}
-.trail{position:fixed;z-index:100;pointer-events:none;color:#ff7fa8;font-size:14px;line-height:1;text-shadow:0 0 3px #fff;animation:trail .6s ease-out forwards}
+html,body,#stage,#stage.zoomed .model.focus.missing{cursor:url(cursor.png) 0 0,url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cg%20transform%3D%27rotate%28135%2016%2016%29%20translate%282.4%202.4%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M16%2029C6%2021%201%2016%201%209.5C1%205%204.5%202%208.5%202c3.2%200%206%201.8%207.5%204.6C17.5%203.8%2020.3%202%2023.5%202%2027.500%202%2031%205%2031%209.5%2031%2016%2026%2021%2016%2029Z%27%20fill%3D%27%23e00000%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.5%27/%3E%3C/g%3E%3C/svg%3E") 5 5,auto}
+.trail{position:fixed;z-index:100;pointer-events:none;color:#e00000;font-size:16px;line-height:1;text-shadow:0 0 3px #fff;animation:trail .6s ease-out forwards}
 img.trail{width:18px;height:18px;object-fit:contain}
 @keyframes trail{to{opacity:0;scale:.3;translate:0 12px}}
 /* address bar: light top + left, dark bottom + right */
@@ -317,7 +317,7 @@ img.trail{width:18px;height:18px;object-fit:contain}
 @keyframes nudgeU{to{translate:0 -7px}}
 /* every popup dims while a model is hovered */
 .pw,.mb,.rw,.tipwin{transition:opacity .2s}
-body:has(#stage.picking) :is(.pw.show,.mb,.rw,.tipwin){opacity:var(--ghost)}
+body:has(#stage.picking) :is(.pw.show,.rw,.tipwin){opacity:var(--ghost)}
 /* materials: small separate windows side by side */
 #swatches{display:flex;flex-wrap:wrap;align-items:flex-start;align-content:flex-start;gap:8px}
 .mat{flex:0 0 auto;width:max-content;max-width:100%}
@@ -326,9 +326,6 @@ body:has(#stage.picking) :is(.pw.show,.mb,.rw,.tipwin){opacity:var(--ghost)}
 /* ===== v5 ===== */
 #stage.zoomed .model:not(.focus){opacity:var(--ghost)}
 #stage.open .model:not(.focus){opacity:0}
-/* the middle model steps aside when a side model takes the centre */
-#stage.zoomed:has(#pink.focus) #main{left:17%}
-#stage.zoomed:has(#black.focus) #main{left:83%}
 #stage .model:not(.focus) .spot{display:none}
 #stage:not(.zoomed) .model .spot{display:none}
 #stage.editing .model .spot{display:block}
@@ -352,6 +349,18 @@ body:has(#stage.picking) :is(.pw.show,.mb,.rw,.tipwin){opacity:var(--ghost)}
 @keyframes rotr{to{translate:5px 0}}
 #stage.zoomed .rot{display:none}
 .ui .nav:disabled{opacity:.45;cursor:default}
+/* ===== v6 ===== */
+/* 3-model screen: windows stay above the models, even hovered ones */
+.model.active{z-index:0}
+.pw{z-index:1}
+#socWin{z-index:1}
+/* zoomed: the model is above every window except the hint */
+#stage.zoomed .model.focus{z-index:3}
+#stage.zoomed :is(.pw.show,.tipwin,.rw){z-index:0}
+#msgs{z-index:8}
+/* help button: white circle, red question mark */
+#q{background:#fff}
+#q svg{fill:var(--red)}
 </style>
 </head>
 <body>
@@ -384,7 +393,7 @@ body:has(#stage.picking) :is(.pw.show,.mb,.rw,.tipwin){opacity:var(--ghost)}
 <script>
 // Settings shared by every page. Edit the links here.
 const SITE = {
-  newTab: "https://www.google.com",   // what the top-bar X opens
+  newTab: "about:blank",   // what the top-bar X opens: an empty new tab
   // [icon, name, link]
   socials: [
     ["twitch",    "Twitch",    "https://www.twitch.tv/jinxyminxyexe"],
@@ -1225,7 +1234,7 @@ if(PAGE.nudeVideo){
 }
 </script>
 <script>
-// cursor trail: uses cursor_trail.png, or a little pink square-heart until you add it
+// cursor trail: red hearts (a cursor_trail.png next to this file replaces them)
 (() => {
   if(!matchMedia("(pointer:fine)").matches || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   let src = "", last = 0;
