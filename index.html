@@ -1105,6 +1105,7 @@ function layout(){
   winEl.style.right = mx ? (stage.clientWidth - ww) / 2 + "px" : "";
 }
 function setMax(on){
+  if(window.resetView) resetView();   // fullscreen and restore both start un-zoomed
   winEl.style.translate = "";
   stage.classList.toggle("max", on); winEl.classList.toggle("max", on);
   $("wmax").innerHTML = on ? IC.res : IC.max; $("wmax").title = on ? "Restore" : "Maximize";
@@ -1115,7 +1116,15 @@ function setMini(on){
   if(on){ if(winEl.classList.contains("max")) setMax(false); winEl.classList.add("mini"); egg.classList.add("on"); sfx("egg"); }
   else { winEl.classList.remove("mini"); setTimeout(() => { if(!winEl.classList.contains("mini")) egg.classList.remove("on"); }, 450); }
 }
-$("wmin").onclick = () => { winEl.style.translate = ""; setMini(!winEl.classList.contains("mini")); };
+let miniT = 0;
+$("wmin").onclick = () => {
+  winEl.style.translate = ""; clearTimeout(miniT);
+  // from fullscreen: restore first, then minimize once the window has shrunk back
+  if(winEl.classList.contains("max")){
+    setMax(false);
+    miniT = setTimeout(() => { if(stage.classList.contains("open") && !winEl.classList.contains("max")) setMini(true); }, 500);
+  } else setMini(!winEl.classList.contains("mini"));
+};
 $("wmax").onclick = () => { setMini(false); setMax(!winEl.classList.contains("max")); };
 clip.onloadedmetadata = layout; addEventListener("resize", layout); layout();
 
@@ -1189,6 +1198,7 @@ function zoomOut(){
 let curC = null, swapT = 0;
 function openCloseup(c){
   want = c; record(); sfx("heart");
+  clearTimeout(miniT);
   const isOpen = stage.classList.contains("open");
   if(isOpen && curC === c && !winEl.classList.contains("swap")) return;
   const load = () => {
