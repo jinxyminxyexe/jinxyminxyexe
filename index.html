@@ -684,9 +684,9 @@ function msgBox(html){
 const seen = {};
 const HINTS = {
   sel:"Use the <b>&larr; &rarr; arrow keys</b> to rotate all the models, or <b>click and drag</b> one to rotate just that one. Click <b>any model</b> to zoom in.",
-  zoom:"<b>Drag</b> sideways to rotate and up or down to move (arrow keys work too). <b>Scroll</b> to zoom in and out. Click a <b>&hearts;</b> for a close-up video of that part, plus its swatches, hex codes and material info.",
+  zoom:"<b>Drag</b> sideways to rotate and up or down to move (arrow keys work too). <b>Scroll</b> to zoom in and out. Click a <b>&hearts;</b> for a close-up video of that part, plus its swatches, hex codes and material info. Click the <b>side arrows</b> to switch models.",
   one:"<b>Click and drag</b> to rotate her. Click the model to zoom in.",
-  side:"<b>Drag</b> to rotate and move her (arrow keys work too). <b>Scroll</b> to zoom in and out.",
+  side:"<b>Drag</b> to rotate and move her (arrow keys work too). <b>Scroll</b> to zoom in and out. Click the <b>side arrows</b> to switch models.",
   _:""
 };
 function tipFor(c){
@@ -952,12 +952,13 @@ function zoomBy(d){
   z = Math.min(ZMAX, Math.max(1, z + d));
   ty = .5 - f * 2.5 * z; clampTy(); applyPan();
 }
+let hintT = 0;
 function zoomIn(m = main){
   if(zoomed()) return;
   focus = m; zm = m; record();
   highlight(null); m.classList.add("focus"); stage.classList.add("zoomed"); z = 1; ty = .02; applyPan();
   setTimeout(() => { if(zoomed() && focus === m) m.classList.add("pan"); }, 800);
-  setTimeout(() => { if(zoomed()) autoHint(focus === main ? "zoom" : "side"); }, 600);
+  clearTimeout(hintT); hintT = setTimeout(() => { if(zoomed() && focus === m && !stage.classList.contains("open")) msgBox(HINTS[m === main ? "zoom" : "side"]); }, 600);
 }
 function closeWin(){ want = null; record(); winEl.style.translate = ""; clearTimeout(swapT); curC = null; stage.classList.remove("open","max"); winEl.classList.remove("swap"); egg.classList.remove("on"); stopClip(); }
 function zoomOut(){
