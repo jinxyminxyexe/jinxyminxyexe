@@ -542,7 +542,7 @@ const sfx = (() => {
     });
     document.addEventListener("pointerdown", e => { if(e.target.closest(".dragh,#pong.manual,#stage.zoomed .model.focus")) play("grab"); }, true);
   });
-  // run the intro with its sound. If the browser blocks sound until a click, ask for one first.
+  // run the intro with its sound. "Open File" appears only if the browser blocks sound until a click.
   play.start = intro => {
     const go = () => { play("boot"); intro(); };
     wake();
@@ -1516,7 +1516,6 @@ const FUN = [
   {icon:"&#128221;", title:"Patient File", body:"Your file says you are <b>100% down bad</b>. Would you like a second opinion?", btn:"SECOND OPINION"},
   {icon:"&#128138;", title:"Time For Your Meds", body:"Nurse says it is time for your daily dose of <b>cuteness</b>.", btn:"TAKE DOSE"},
   {icon:"&#128248;", title:"Camera Detected", body:"We saw that. We saw you zooming in.", btn:"I DID NOTHING"},
-  {icon:"&#128148;", title:"Heart.exe", body:"Heart.exe has stopped responding because you have not clicked her yet.", btn:"REVIVE"},
   {icon:"&#128230;", title:"Package Waiting", body:"Your package of <b>1x emotional damage</b> could not be delivered.", btn:"REDELIVER"},
   {icon:"&#128049;", title:"Cat Ears Required", body:"This website requires cat ears to continue. Install now?", btn:"INSTALL EARS"},
   {icon:"&#9203;", title:"Limited Offer", body:"Only <b>00:00:01</b> left to claim absolutely nothing!", btn:"CLAIM NOTHING"},
