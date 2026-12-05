@@ -367,7 +367,7 @@ html body.grabbing,html body.grabbing :is(*,#_){cursor:url(grabbing.png) 16 16,u
 /* windows on the 3-model screen slowly breathe; hovering holds them still (the hint never moves) */
 #stage:not(.zoomed) :is(.pw.show,#socWin){animation:breathe 4s ease-in-out infinite}
 #stage:not(.zoomed) .rw{animation:mbin .3s,breathe 4s ease-in-out .3s infinite}
-#stage:not(.zoomed) :is(.pw.show,#socWin,.rw):hover{animation-play-state:paused}
+#stage:not(.zoomed) :is(.pw.show,#socWin):hover{animation-play-state:paused}
 @keyframes breathe{50%{scale:1.05}}
 .mb{animation:mbin .3s}
 /* softer shadows under the hearts and arrows too */
@@ -455,6 +455,18 @@ const sfx = (() => {
     pink:[[1320,1760,.09,0,"sine"],[1760,2090,.12,.08,"sine"]],
     main:[[660,880,.08,0,"triangle"],[990,990,.14,.08,"triangle"]],
     black:[[220,150,.14,0,"sawtooth"],[165,110,.16,.09,"square"]],
+    // hovers (played quieter)
+    o_btn:[[900,1000,.035,0,"sine"]],
+    o_heart:[[1180,1480,.06,0,"sine"],[1760,1760,.07,.05,"sine"]],
+    o_swatch:[[1400,1600,.04,0,"triangle"]],
+    o_social:[[780,1170,.07,0,"triangle"]],
+    o_menu:[[600,640,.035,0,"triangle"]],
+    o_win:[[330,420,.07,0,"sine"]],
+    // other actions
+    type:[[1500,1100,.025,0,"square"]],
+    toggle:[[500,1000,.07,0,"square"]],
+    tick:[[950,900,.02,0,"triangle"]],
+    spin:[[420,460,.025,0,"sine"]],
     egg:[[523,523,.1,0,"square"],[659,659,.1,.1,"square"],[784,784,.1,.2,"square"],[1046,1046,.22,.3,"square"]]
   };
   const wake = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume(); };
@@ -465,7 +477,7 @@ const sfx = (() => {
     (S[name] || []).forEach(([a, b, len, wait, type]) => {
       const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + wait;
       o.type = type; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + len);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(type === "sine" || type === "triangle" ? .09 : .035, t + .01);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime((type === "sine" || type === "triangle" ? .09 : .035) * (name.startsWith("o_") ? .5 : 1), t + .01);
       g.gain.exponentialRampToValueAtTime(.0001, t + len);
       o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + .02);
     });
@@ -481,6 +493,32 @@ const sfx = (() => {
     }, true);
     document.addEventListener("click", e => { if(e.target.closest(".wb")) play("click"); }, true);
     document.querySelectorAll(".model").forEach(m => m.addEventListener("pointerenter", () => { if(!document.getElementById("stage").classList.contains("zoomed")) play(m.id); }));
+    // hover sounds: first match wins, and only when the pointer newly enters it
+    const HOVER = [[".spot","o_heart"],[".sw,.sample","o_swatch"],["a.app,.app","o_social"],[".drop a,.menu>button","o_menu"],
+      ["button,a,input,#taskFind,.find,#vol,#clock,#batt,#wifi","o_btn"],[".pw,.mb,.rw,#win,.mat","o_win"]];
+    document.addEventListener("pointerover", e => {
+      if(e.pointerType !== "mouse" || e.buttons) return;
+      for(const [sel, name] of HOVER){
+        const t = e.target.closest?.(sel);
+        if(!t) continue;
+        if(!t.contains(e.relatedTarget)) play(name);
+        return;
+      }
+    });
+    // typing, switches, scroll zoom and turning the models
+    document.addEventListener("keydown", e => {
+      if(e.target.matches?.("input")) play("type");
+      else if(e.key.startsWith("Arrow") && !e.repeat) play("spin");
+    });
+    document.addEventListener("click", e => { if(e.target.closest("#sw,#pairBtn,#strip")) play("toggle"); }, true);
+    document.addEventListener("wheel", e => { if(e.target.closest("#view,#stage.zoomed")) play("tick"); }, {passive:true, capture:true});
+    let turned = 0, px = null;
+    document.addEventListener("pointermove", e => {
+      if(!(e.buttons & 1) || !e.target.closest?.(".model,#view,#stage")  || e.target.closest(".pw,.rw,.mb")){ px = null; return; }
+      if(px !== null) turned += Math.abs(e.clientX - px);
+      px = e.clientX;
+      if(turned > 45){ turned = 0; play("spin"); }
+    });
     document.addEventListener("pointerdown", e => { if(e.target.closest(".dragh,#pong.manual,#stage.zoomed .model.focus")) play("grab"); }, true);
   });
   return play;
