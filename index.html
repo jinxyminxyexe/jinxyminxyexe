@@ -1220,9 +1220,15 @@ addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDra
 models.forEach(m => {
   const v = m.querySelector("video");
   m.angle = 0;
-  v.onerror = () => m.classList.add("missing");
-  if(v.error || v.networkState === 3) m.classList.add("missing");   // failed before this script ran
-  v.onloadedmetadata = () => { m.style.aspectRatio = v.videoWidth + "/" + v.videoHeight; seek(m); };
+  // a hiccup while loading: try again a few times before showing the placeholder
+  let tries = 0;
+  v.onerror = () => {
+    if(tries < 3) setTimeout(() => v.load(), 800 * ++tries);
+    else m.classList.add("missing");
+  };
+  v.onloadedmetadata = () => { tries = 0; m.classList.remove("missing"); m.style.aspectRatio = v.videoWidth + "/" + v.videoHeight; seek(m); };
+  if(v.error) v.onerror();                      // failed before this script ran
+  else if(v.readyState >= 1) v.onloadedmetadata();   // loaded before this script ran
   v.addEventListener("seeked", () => seek(m));
   m.addEventListener("pointerenter", () => { if(!zoomed() && !drag) highlight(m); });
   m.addEventListener("pointerleave", () => { if(!zoomed() && !drag) highlight(null); });
